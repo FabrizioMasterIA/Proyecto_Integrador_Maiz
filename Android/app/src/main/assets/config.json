@@ -1,0 +1,17 @@
+{
+  "modelo": "MobileNetV2",
+  "clases": [
+    "Maíz",
+    "Otras plantas"
+  ],
+  "tamano_imagen": [
+    128,
+    128
+  ],
+  "canales": 3,
+  "orden": "RGB",
+  "normalizacion": "float32 / 255.0",
+  "umbral": 0.5,
+  "umbral_validado": true,
+  "salida": "probabilidades softmax"
+}
