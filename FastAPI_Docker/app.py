@@ -1,5 +1,6 @@
 import json, os, sqlite3, time, threading, io
 from pathlib import Path
+from typing import Literal
 from datetime import datetime, timezone
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -12,7 +13,14 @@ Interpreter = tf.lite.Interpreter
 ROOT=Path(__file__).parent
 cfg=json.loads((ROOT/'modelos/config.json').read_text(encoding='utf-8'))
 DB=Path(os.getenv('DB_PATH',str(ROOT/'datos/historial.db'))); DB.parent.mkdir(parents=True,exist_ok=True)
-with sqlite3.connect(DB) as c: c.execute('CREATE TABLE IF NOT EXISTS resultados (id INTEGER PRIMARY KEY, clase TEXT, confianza REAL, parcela TEXT, fecha TEXT)')
+with sqlite3.connect(DB) as c:
+    c.execute('CREATE TABLE IF NOT EXISTS resultados (id INTEGER PRIMARY KEY, clase TEXT, confianza REAL, parcela TEXT, fecha TEXT)')
+    c.execute('BEGIN IMMEDIATE')
+    existing = {row[1] for row in c.execute('PRAGMA table_info(resultados)')}
+    for name, kind in [('modelo','TEXT'), ('origen','TEXT'), ('inferencia_ms','REAL'), ('total_ms','REAL'), ('primera_inferencia','INTEGER'), ('id_local','TEXT')]:
+        if name not in existing:
+            c.execute(f'ALTER TABLE resultados ADD COLUMN {name} {kind}')
+    c.execute('CREATE UNIQUE INDEX IF NOT EXISTS resultados_id_local ON resultados(id_local)')
 app=FastAPI(title='Diagnóstico agrícola')
 lock=threading.Lock(); models={}
 class Resultado(BaseModel):
@@ -20,6 +28,12 @@ class Resultado(BaseModel):
     confianza: float=Field(ge=0,le=1)
     parcela: str=Field(default='',max_length=200)
     fecha: datetime | None=None
+    modelo: Literal['float32','cuantizado'] | None=None
+    origen: Literal['web','tablet'] | None=None
+    inferencia_ms: float | None=Field(default=None,ge=0,allow_inf_nan=False)
+    total_ms: float | None=Field(default=None,ge=0,allow_inf_nan=False)
+    primera_inferencia: bool | None=None
+    id_local: str | None=Field(default=None,min_length=1,max_length=100)
 @app.get('/')
 def home(): return FileResponse(ROOT/'web/index.html')
 @app.get('/salud')
@@ -46,8 +60,11 @@ def predecir(imagen: UploadFile=File(...), modelo: str='float32'):
 def guardar(r: Resultado):
     if r.clase not in cfg['clases']+['No concluyente']: raise HTTPException(400,'Clase inválida')
     fecha=(r.fecha or datetime.now(timezone.utc)).isoformat()
-    with sqlite3.connect(DB) as c: cur=c.execute('INSERT INTO resultados(clase,confianza,parcela,fecha) VALUES(?,?,?,?)',(r.clase,r.confianza,r.parcela,fecha)); ident=cur.lastrowid
-    return {'id':ident,'clase':r.clase,'confianza':r.confianza,'parcela':r.parcela,'fecha':fecha}
+    with sqlite3.connect(DB) as c:
+        c.row_factory=sqlite3.Row
+        cur=c.execute('INSERT INTO resultados(clase,confianza,parcela,fecha,modelo,origen,inferencia_ms,total_ms,primera_inferencia,id_local) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id_local) DO NOTHING', (r.clase,r.confianza,r.parcela,fecha,r.modelo,r.origen,r.inferencia_ms,r.total_ms,r.primera_inferencia,r.id_local))
+        row=c.execute('SELECT * FROM resultados WHERE id_local=?',(r.id_local,)).fetchone() if r.id_local else c.execute('SELECT * FROM resultados WHERE id=?',(cur.lastrowid,)).fetchone()
+    return dict(row)
 @app.get('/resultados')
 def resultados(parcela: str='',fecha: str=''):
     with sqlite3.connect(DB) as c:

@@ -208,13 +208,6 @@ class MainActivity : Activity() {
                 val pixels = pillowBilinear(bitmap, 128, 128)
                 val buf=ByteBuffer.allocateDirect(128*128*3*4).order(ByteOrder.nativeOrder())
                 for(p in pixels) { buf.putFloat(((p shr 16) and 255)/255f); buf.putFloat(((p shr 8) and 255)/255f); buf.putFloat((p and 255)/255f) }; buf.rewind()
-                val raw = ByteArray(buf.capacity())
-                buf.duplicate().apply { rewind(); get(raw) }
-                val hash = java.security.MessageDigest.getInstance("SHA-256").digest(raw).joinToString("") { "%02x".format(it.toInt() and 255) }
-                val values = buf.duplicate().order(ByteOrder.nativeOrder()).asFloatBuffer()
-                var min = 1f; var max = 0f; var sum = 0.0
-                while (values.hasRemaining()) { val v = values.get(); min = minOf(min,v); max = maxOf(max,v); sum += v }
-                val stats = String.format(Locale.US, "Imagen: %d x %d\nMin: %.8f Max: %.8f Media: %.8f\nSHA256: %s", bitmap.width, bitmap.height, min, max, sum/(128*128*3), hash)
                 val out=Array(1){FloatArray(2)}; val start=SystemClock.elapsedRealtimeNanos(); it.run(buf,out); val ms=(SystemClock.elapsedRealtimeNanos()-start)/1e6
                 val k=if(out[0][0]>=out[0][1]) 0 else 1; val conf=out[0][k].toDouble(); val cls=if(conf>=config.getDouble("umbral")) config.getJSONArray("clases").getString(k) else "No concluyente"
                 val elapsed=(SystemClock.elapsedRealtimeNanos()-total)/1e6
@@ -223,7 +216,7 @@ class MainActivity : Activity() {
                     .put("fecha",java.time.Instant.now().toString()).put("modelo",name)
                     .put("inferencia_ms",ms).put("total_ms",elapsed).put("primera",first).put("enviado",false)
                 val a=records(); a.put(r); saveRecords(a)
-                runOnUiThread { result=r; status.text=String.format(Locale.US,"%s\nModelo: %s\nConfianza: %.2f%%\nInferencia: %.2f ms\nTotal: %.2f ms\nPrimera: %s",cls,name,conf*100,ms,elapsed,if(first) "Sí" else "No") + "\n" + stats + String.format(Locale.US, "\nMaíz: %.8f\nOtras plantas: %.8f", out[0][0], out[0][1]); refreshHistory(); busy(false) }
+                runOnUiThread { result=r; status.text=String.format(Locale.US,"Clasificación: %s\nModelo: %s\nConfianza: %.2f%%\nInferencia: %.2f ms",cls,name,conf*100,ms); refreshHistory(); busy(false) }
             } catch(e:Exception) { runOnUiThread { status.text="Error de inferencia: ${e.message}"; busy(false) } }
         }
     }
@@ -252,6 +245,9 @@ class MainActivity : Activity() {
                     val r=a.getJSONObject(i)
                     if (r.optBoolean("enviado") || (only!=null && r.optString("id_local")!=only)) continue
                     val payload=JSONObject().put("clase",r.getString("clase")).put("confianza",r.getDouble("confianza")).put("parcela",r.optString("parcela")).put("fecha",r.getString("fecha"))
+                    payload.put("origen", "tablet").put("id_local",r.optString("id_local"))
+                    for (key in listOf("modelo", "inferencia_ms", "total_ms")) { if (r.has(key) && !r.isNull(key)) payload.put(key,r.get(key)) }
+                    if (r.has("primera")) payload.put("primera_inferencia",r.getBoolean("primera"))
                     val start=SystemClock.elapsedRealtimeNanos()
                     val conn=URL("$address/resultados").openConnection() as HttpURLConnection
                     try {
