@@ -46,7 +46,7 @@ def predecir(imagen: UploadFile=File(...), modelo: str='float32'):
     try:
         with Image.open(io.BytesIO(raw)) as im:
             if im.width*im.height>25000000: raise ValueError('Imagen demasiado grande')
-            a=np.asarray(ImageOps.exif_transpose(im).convert('RGB').resize(tuple(cfg['tamano_imagen']),Image.Resampling.BILINEAR),dtype=np.float32)[None]/255
+            a=np.asarray(ImageOps.exif_transpose(im).convert('RGB').resize(tuple(cfg['tamano_imagen']),Image.Resampling.BILINEAR),dtype=np.float32)[None]
     except (OSError,ValueError,Image.DecompressionBombError): raise HTTPException(400,'Imagen inválida o demasiado grande')
     with lock:
         start=time.perf_counter(); primera=modelo not in models

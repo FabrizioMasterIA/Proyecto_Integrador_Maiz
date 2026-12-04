@@ -3,6 +3,11 @@ package com.maiz.edge
 import android.app.Activity
 import android.os.Bundle
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.content.res.ColorStateList
+import android.view.Gravity
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.ColorSpace
@@ -53,28 +58,106 @@ class MainActivity : Activity() {
         }
         history.text = if (lines.isEmpty()) "Sin diagnósticos" else lines.joinToString("\n\n")
     }
+    private fun parcelaActual() = parcel.text.toString().trim().ifBlank { "Parcela general" }
+    private fun nombreModelo(name: String) = if (name == "float32") "Estándar" else "Ahorrador"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         config = JSONObject(assets.open("config.json").bufferedReader().use { it.readText() })
-        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24,48,24,32) }
-        val scroll = ScrollView(this); scroll.addView(layout); setContentView(scroll)
-        fun label(s: String) = TextView(this).apply { text=s; textSize=18f; layout.addView(this) }
-        fun button(s: String, action: () -> Unit) = Button(this).apply { text=s; layout.addView(this); setOnClickListener { action() } }
-        label("Maíz y otras plantas · Edge")
-        label("Clasificación local sin Internet")
-        preview=ImageView(this).apply { adjustViewBounds=true; scaleType=ImageView.ScaleType.FIT_CENTER; layout.addView(this, ViewGroup.LayoutParams(-1, 480)) }
-        camera=button("Tomar fotografía") { try { startActivityForResult(Intent(MediaStore.ACTION_IMAGE_CAPTURE), 1) } catch(e: Exception) { status.text=e.message } }
-        gallery=button("Elegir imagen") { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { type="image/*"; addCategory(Intent.CATEGORY_OPENABLE) },2) }
-        model=Spinner(this).apply { adapter=ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, listOf("float32","cuantizado")); layout.addView(this) }
-        classify=button("Clasificar en tablet") { predict() }
-        status=label("Selecciona una fotografía")
-        parcel=EditText(this).apply { hint="Parcela"; layout.addView(this) }
-        server=EditText(this).apply { hint="http://IP-DE-PC:8000"; inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI; layout.addView(this) }
-        send=button("Enviar diagnóstico a FastAPI") { upload() }; send.isEnabled=false
-        sync=button("Sincronizar pendientes") { synchronize() }
-        label("Historial local")
-        history=label("")
+        val green = Color.parseColor("#286344")
+        val dark = Color.parseColor("#234B35")
+        val bg = Color.parseColor("#F0F5ED")
+        val pale = Color.parseColor("#E8F0E5")
+        fun dp(n: Int) = (n * resources.displayMetrics.density + .5f).toInt()
+        fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+            setColor(color); cornerRadius = dp(radius).toFloat()
+        }
+        window.statusBarColor = dark
+        window.navigationBarColor = dark
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(24), dp(20), dp(24))
+            setBackgroundColor(bg)
+            isFocusableInTouchMode = true
+        }
+        val scroll = ScrollView(this).apply { isFillViewport = true; setBackgroundColor(bg); addView(layout) }
+        setContentView(scroll)
+        fun label(parent: LinearLayout, value: String, size: Float = 16f) = TextView(this).apply {
+            text = value; textSize = size; setTextColor(dark)
+            setPadding(0, dp(8), 0, dp(8))
+            parent.addView(this, LinearLayout.LayoutParams(-1, -2))
+        }
+        fun card() = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; background = rounded(Color.WHITE, 18)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            layout.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        }
+        fun button(value: String, action: () -> Unit) = Button(this).apply {
+            text = value; textSize = 14f; isAllCaps = false; setTextColor(Color.WHITE)
+            background = rounded(green, 12)
+            backgroundTintList = ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(Color.parseColor("#A5B5A8"), green))
+            minHeight = dp(48); setPadding(dp(8), dp(8), dp(8), dp(8)); setOnClickListener { action() }
+        }
+        fun addButton(parent: LinearLayout, btn: Button) {
+            parent.addView(btn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        }
+        label(layout, "Maíz y otras plantas", 28f).apply { gravity = Gravity.CENTER; setTypeface(null, Typeface.BOLD) }
+        label(layout, "Diagnóstico agrícola inteligente", 15f).apply { gravity = Gravity.CENTER }
+        val diagnosis = card()
+        label(diagnosis, "Diagnóstico", 20f).apply { setTypeface(null, Typeface.BOLD) }
+        preview = ImageView(this).apply {
+            adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER
+            background = rounded(pale, 12); contentDescription = "Fotografía seleccionada"
+            diagnosis.addView(this, LinearLayout.LayoutParams(-1, dp(240)))
+        }
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            diagnosis.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        }
+        camera = button("Tomar foto") {
+            try { startActivityForResult(Intent(MediaStore.ACTION_IMAGE_CAPTURE), 1) }
+            catch (e: Exception) { status.text = e.message }
+        }
+        gallery = button("Elegir imagen") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { type = "image/*"; addCategory(Intent.CATEGORY_OPENABLE) }, 2)
+        }
+        buttons.addView(camera, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(5) })
+        buttons.addView(gallery, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(5) })
+        label(diagnosis, "Modelo de clasificación")
+        model = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_item, listOf("Estándar", "Ahorrador")).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            backgroundTintList = ColorStateList.valueOf(green)
+            diagnosis.addView(this, LinearLayout.LayoutParams(-1, dp(52)))
+        }
+        classify = button("Clasificar imagen") { predict() }
+        addButton(diagnosis, classify)
+        status = label(diagnosis, "Selecciona una fotografía")
+        val connection = card()
+        label(connection, "Sincronización", 20f).apply { setTypeface(null, Typeface.BOLD) }
+        label(connection, "Parcela (opcional)")
+        parcel = EditText(this).apply {
+            hint = "Parcela general"; setText("Parcela general"); setTextColor(dark); setHintTextColor(dark)
+            setSingleLine(true); textSize = 16f; background = rounded(pale, 10)
+            setPadding(dp(12), dp(12), dp(12), dp(12)); connection.addView(this, LinearLayout.LayoutParams(-1, -2))
+        }
+        label(connection, "Servidor")
+        server = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setText("https://proyecto-integrador-maiz.onrender.com"); setTextColor(dark); textSize = 14f
+            background = rounded(pale, 10); setPadding(dp(12), dp(12), dp(12), dp(12))
+            connection.addView(this, LinearLayout.LayoutParams(-1, -2))
+        }
+        send = button("Sincronizar diagnóstico") { upload() }; send.isEnabled = false
+        addButton(connection, send)
+        sync = button("Sincronizar pendientes") { synchronize() }
+        addButton(connection, sync)
+        val historyCard = card()
+        label(historyCard, "Historial local", 20f).apply { setTypeface(null, Typeface.BOLD) }
+        history = label(historyCard, "")
         refreshHistory()
+        layout.requestFocus()
     }
     @Deprecated("Activity result legacy API")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
@@ -196,7 +279,7 @@ class MainActivity : Activity() {
     private fun busy(value:Boolean) { classify.isEnabled=!value; camera.isEnabled=!value; gallery.isEnabled=!value; model.isEnabled=!value; send.isEnabled=!value && result!=null; sync.isEnabled=!value }
     private fun predict() {
         val bitmap=photo ?: run { status.text="Selecciona una imagen"; return }
-        val name=model.selectedItem.toString(); val plot=parcel.text.toString(); result=null; busy(true)
+        val name=if (model.selectedItemPosition == 0) "float32" else "cuantizado"; val plot=parcelaActual(); result=null; busy(true)
         worker.execute {
             try {
                 val total=SystemClock.elapsedRealtimeNanos()
@@ -207,7 +290,7 @@ class MainActivity : Activity() {
                 require(input.dataType()==DataType.FLOAT32 && output.dataType()==DataType.FLOAT32) { "Se esperaba entrada y salida float32" }
                 val pixels = pillowBilinear(bitmap, 128, 128)
                 val buf=ByteBuffer.allocateDirect(128*128*3*4).order(ByteOrder.nativeOrder())
-                for(p in pixels) { buf.putFloat(((p shr 16) and 255)/255f); buf.putFloat(((p shr 8) and 255)/255f); buf.putFloat((p and 255)/255f) }; buf.rewind()
+                for(p in pixels) { buf.putFloat(((p shr 16) and 255).toFloat()); buf.putFloat(((p shr 8) and 255).toFloat()); buf.putFloat((p and 255).toFloat()) }; buf.rewind()
                 val out=Array(1){FloatArray(2)}; val start=SystemClock.elapsedRealtimeNanos(); it.run(buf,out); val ms=(SystemClock.elapsedRealtimeNanos()-start)/1e6
                 val k=if(out[0][0]>=out[0][1]) 0 else 1; val conf=out[0][k].toDouble(); val cls=if(conf>=config.getDouble("umbral")) config.getJSONArray("clases").getString(k) else "No concluyente"
                 val elapsed=(SystemClock.elapsedRealtimeNanos()-total)/1e6
@@ -216,7 +299,16 @@ class MainActivity : Activity() {
                     .put("fecha",java.time.Instant.now().toString()).put("modelo",name)
                     .put("inferencia_ms",ms).put("total_ms",elapsed).put("primera",first).put("enviado",false)
                 val a=records(); a.put(r); saveRecords(a)
-                runOnUiThread { result=r; status.text=String.format(Locale.US,"Clasificación: %s\nModelo: %s\nConfianza: %.2f%%\nInferencia: %.2f ms",cls,name,conf*100,ms); refreshHistory(); busy(false) }
+                runOnUiThread {
+                    result = r
+                    status.text = String.format(
+                        Locale.US,
+                        "Predicción: %s\nModelo: %s\nConfianza: %.2f%%\nInferencia: %.2f ms",
+                        cls, nombreModelo(name), conf * 100, ms
+                    )
+                    refreshHistory()
+                    busy(false)
+                }
             } catch(e:Exception) { runOnUiThread { status.text="Error de inferencia: ${e.message}"; busy(false) } }
         }
     }
@@ -226,7 +318,7 @@ class MainActivity : Activity() {
         for (i in 0 until a.length()) {
             val item=a.getJSONObject(i)
             if (item.optString("id_local")==r.optString("id_local") && !item.optBoolean("enviado")) {
-                item.put("parcela",parcel.text.toString())
+                item.put("parcela",parcelaActual())
             }
         }
         try { saveRecords(a) } catch(e:Exception) { status.text=e.message; return }
@@ -251,7 +343,7 @@ class MainActivity : Activity() {
                     val start=SystemClock.elapsedRealtimeNanos()
                     val conn=URL("$address/resultados").openConnection() as HttpURLConnection
                     try {
-                        conn.requestMethod="POST"; conn.connectTimeout=5000; conn.readTimeout=5000; conn.doOutput=true
+                        conn.requestMethod="POST"; conn.connectTimeout=30000; conn.readTimeout=90000; conn.doOutput=true
                         conn.setRequestProperty("Content-Type","application/json")
                         conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
                         val code=conn.responseCode; require(code==201) { "HTTP $code" }

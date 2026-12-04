@@ -10,8 +10,13 @@
   ],
   "canales": 3,
   "orden": "RGB",
-  "normalizacion": "float32 / 255.0",
+  "normalizacion": "float32 [0,255]; normalizacion interna",
   "umbral": 0.5,
   "umbral_validado": true,
-  "salida": "probabilidades softmax"
+  "salida": "probabilidades softmax",
+  "especies": [
+    "Maize",
+    "Common wheat",
+    "Shepherds Purse"
+  ]
 }
