@@ -1,0 +1,29 @@
+warning: in the working copy of 'Proyecto_Integrador_Final.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT1.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT2.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT3.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT3Datasets.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT4transforms.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT5buildmodel.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT7optimization.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/PT8saveloadrun.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/TF1.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/TF2.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tutoriales_Fase3/tutoriales/TF3.ipynb', LF will be replaced by CRLF the next time Git touches it
+ .../Propuesta_e_investigacion_Fase_1.docx          |  Bin [31m38997[m -> [32m39831[m bytes
+ Proyecto_Integrador_Final.ipynb                    |  338 [32m+[m[31m-[m
+ README.md                                          |  389 [32m+[m[31m-[m
+ Tutoriales_Fase3/tutoriales/LEEME.md               |   27 [31m-[m
+ Tutoriales_Fase3/tutoriales/PT1.ipynb              | 1669 [32m+++[m[31m---[m
+ Tutoriales_Fase3/tutoriales/PT2.ipynb              | 1997 [32m++++[m[31m---[m
+ Tutoriales_Fase3/tutoriales/PT3.ipynb              | 1209 [32m++[m[31m--[m
+ Tutoriales_Fase3/tutoriales/PT3Datasets.ipynb      |  987 [32m++[m[31m--[m
+ Tutoriales_Fase3/tutoriales/PT4transforms.ipynb    |  369 [32m+[m[31m-[m
+ Tutoriales_Fase3/tutoriales/PT5buildmodel.ipynb    | 1174 [32m++[m[31m--[m
+ Tutoriales_Fase3/tutoriales/PT7optimization.ipynb  | 1111 [32m++[m[31m--[m
+ Tutoriales_Fase3/tutoriales/PT8saveloadrun.ipynb   |  603 [32m+[m[31m-[m
+ Tutoriales_Fase3/tutoriales/TF1.ipynb              | 5889 [32m++++++++++[m[31m----------[m
+ Tutoriales_Fase3/tutoriales/TF2.ipynb              | 1541 [32m+++[m[31m--[m
+ Tutoriales_Fase3/tutoriales/TF3.ipynb              | 3018 [32m+++++[m[31m-----[m
+ 15 files changed, 10278 insertions(+), 10043 deletions(-)
