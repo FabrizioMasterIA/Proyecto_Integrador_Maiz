@@ -1,0 +1,29 @@
+﻿Imagen,Modelo,Etiqueta_real,Etiqueta_predicha,Clase_real,Prediccion,Confianza_pct,Inferencia_ms,Correcto
+Amaranto1.jpg,Estándar,1,1,Otras plantas,Otras plantas,73.68363738059998,4.046428000037849,True
+Amaranto2.jpg,Estándar,1,1,Otras plantas,Otras plantas,59.34849977493286,4.18766300003881,True
+Amaranto3.jpg,Estándar,1,1,Otras plantas,Otras plantas,67.65028238296509,3.9963930000226355,True
+Maiz1.jpg,Estándar,0,0,Maíz,Maíz,50.50632357597351,3.9589940000155366,True
+Maiz2.jpg,Estándar,0,0,Maíz,Maíz,99.69629645347595,3.9235840000060307,True
+Maiz3.jpg,Estándar,0,0,Maíz,Maíz,99.37037825584412,3.9519970000014837,True
+Maiz4.jpg,Estándar,0,0,Maíz,Maíz,99.57523345947266,3.9044920000037564,True
+Maiz5.jpg,Estándar,0,0,Maíz,Maíz,84.22353267669678,3.915564000010363,True
+Maiz6.jpg,Estándar,0,1,Maíz,Otras plantas,83.23520421981812,3.914441999995688,False
+Maiz7.jpg,Estándar,0,0,Maíz,Maíz,90.64972996711731,3.8873419999845282,True
+Maiz8.jpg,Estándar,0,0,Maíz,Maíz,99.09538626670837,3.897969999968609,True
+Maleza1.jpg,Estándar,1,1,Otras plantas,Otras plantas,99.4469404220581,3.8434260000030918,True
+Maleza2.jpg,Estándar,1,1,Otras plantas,Otras plantas,94.37015056610107,3.9064260000145623,True
+Pasto1.jpg,Estándar,1,1,Otras plantas,Otras plantas,91.38095378875732,4.003887999999733,True
+Amaranto1.jpg,Ahorrador,1,1,Otras plantas,Otras plantas,74.72041249275208,7.259590000046501,True
+Amaranto2.jpg,Ahorrador,1,1,Otras plantas,Otras plantas,65.18303751945496,10.792202000004636,True
+Amaranto3.jpg,Ahorrador,1,1,Otras plantas,Otras plantas,72.28004932403564,11.181272999976954,True
+Maiz1.jpg,Ahorrador,0,1,Maíz,Otras plantas,59.18683409690857,11.035394000032284,False
+Maiz2.jpg,Ahorrador,0,0,Maíz,Maíz,99.73475933074951,9.585100000037983,True
+Maiz3.jpg,Ahorrador,0,0,Maíz,Maíz,99.58194494247437,7.154498000033982,True
+Maiz4.jpg,Ahorrador,0,0,Maíz,Maíz,99.63794350624084,7.060690999992403,True
+Maiz5.jpg,Ahorrador,0,0,Maíz,Maíz,86.0397219657898,7.322082999962731,True
+Maiz6.jpg,Ahorrador,0,1,Maíz,Otras plantas,87.22806572914124,7.113657000047624,False
+Maiz7.jpg,Ahorrador,0,0,Maíz,Maíz,87.66160607337952,7.094623000000411,True
+Maiz8.jpg,Ahorrador,0,0,Maíz,Maíz,99.35017228126526,7.159583000031944,True
+Maleza1.jpg,Ahorrador,1,1,Otras plantas,Otras plantas,99.5534896850586,7.088570999997046,True
+Maleza2.jpg,Ahorrador,1,1,Otras plantas,Otras plantas,92.61412620544434,7.20606800001633,True
+Pasto1.jpg,Ahorrador,1,1,Otras plantas,Otras plantas,86.70836687088013,7.214855000029274,True

@@ -1,0 +1,3 @@
+﻿Modelo,Fotografias,Aciertos,Errores,Exactitud_pct,Exactitud_balanceada_pct,F1_macro_pct,Sensibilidad_maiz_pct,Confianza_media_pct,Inferencia_media_ms
+Estándar,14,13,1,92.85714285714286,93.75,92.82051282051282,87.5,85.15946779932294,3.95275778572162
+Ahorrador,14,12,2,85.71428571428571,87.5,85.71428571428571,75.0,86.39146643025535,8.162013428586436
