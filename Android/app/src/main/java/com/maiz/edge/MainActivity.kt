@@ -35,7 +35,7 @@ class MainActivity : Activity() {
     private lateinit var preview: ImageView
     private lateinit var status: TextView
     private lateinit var model: Spinner
-    private lateinit var server: EditText
+    private val serverUrl = "https://proyecto-integrador-maiz.onrender.com"
     private lateinit var parcel: EditText
     private lateinit var classify: Button
     private lateinit var send: Button
@@ -103,6 +103,7 @@ class MainActivity : Activity() {
         }
         label(layout, "Maíz y otras plantas", 28f).apply { gravity = Gravity.CENTER; setTypeface(null, Typeface.BOLD) }
         label(layout, "Diagnóstico agrícola inteligente", 15f).apply { gravity = Gravity.CENTER }
+        label(layout, "Utiliza únicamente fotografías de plantas para su clasificación.", 14f).apply { gravity = Gravity.CENTER }
         val diagnosis = card()
         label(diagnosis, "Diagnóstico", 20f).apply { setTypeface(null, Typeface.BOLD) }
         preview = ImageView(this).apply {
@@ -142,13 +143,6 @@ class MainActivity : Activity() {
             setSingleLine(true); textSize = 16f; background = rounded(pale, 10)
             setPadding(dp(12), dp(12), dp(12), dp(12)); connection.addView(this, LinearLayout.LayoutParams(-1, -2))
         }
-        label(connection, "Servidor")
-        server = EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
-            setText("https://proyecto-integrador-maiz.onrender.com"); setTextColor(dark); textSize = 14f
-            background = rounded(pale, 10); setPadding(dp(12), dp(12), dp(12), dp(12))
-            connection.addView(this, LinearLayout.LayoutParams(-1, -2))
-        }
         send = button("Sincronizar diagnóstico") { upload() }; send.isEnabled = false
         addButton(connection, send)
         sync = button("Sincronizar pendientes") { synchronize() }
@@ -157,6 +151,10 @@ class MainActivity : Activity() {
         label(historyCard, "Historial local", 20f).apply { setTypeface(null, Typeface.BOLD) }
         history = label(historyCard, "")
         refreshHistory()
+        val limitations = card()
+        label(limitations, "Limitaciones del modelo", 20f).apply { setTypeface(null, Typeface.BOLD) }
+        label(limitations, "El modelo clasifica exclusivamente maíz y otras plantas. No está diseñado para identificar personas, animales u objetos.", 14f)
+        label(limitations, "La iluminación, el enfoque y el fondo pueden afectar los resultados. La confianza no garantiza una predicción correcta.", 14f)
         layout.requestFocus()
     }
     @Deprecated("Activity result legacy API")
@@ -325,8 +323,7 @@ class MainActivity : Activity() {
         synchronize(r.optString("id_local"))
     }
     private fun synchronize(only: String? = null) {
-        val address=server.text.toString().trim().trimEnd('/')
-        if (address.isEmpty()) { Toast.makeText(this,"Introduce la dirección del servidor",Toast.LENGTH_LONG).show(); return }
+        val address = serverUrl
         busy(true)
         worker.execute {
             var count=0
